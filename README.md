@@ -9,7 +9,8 @@ Tallgrass Software is a made-up company with 24 reps selling to 6,586 businesses
 - **Equal accounts hid unequal potential:** the richest territory could spend 2.9 times as much as the poorest, and within Quebec the gap was 2.6 times
 - **Moving 25% of accounts fixes most of it:** handing 34 of 140 postal areas to a different rep brings every region's reps within 1.3 times of each other
 - **Today's quotas punish the best reps:** quotas set at last year plus growth raise the bar most for whoever sold most. The stronger of two reps finishes ahead only 43% of the time, worse than a coin toss
-- **A half-and-half quota is fairest:** setting half on last year's sales and half on potential lets the stronger rep finish ahead 70% of the time. Potential alone scores 72%, but spreads results far more, because the potential estimate is rough
+- **Using potential in quotas makes results fairer:** the stronger rep finishes ahead about 70% of the time. Potential alone (72%) and half and half (70%) are close to a tie
+- **Half and half also keeps results steady:** most reps finish between 82% and 108% of quota, against 82% to 118% on potential alone, because the potential estimate is rough
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="charts/01_territory_balance_dark.png">
@@ -20,10 +21,17 @@ Tallgrass Software is a made-up company with 24 reps selling to 6,586 businesses
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="charts/02_quota_fairness_dark.png">
-  <img alt="Half-and-half quotas let the stronger rep finish ahead 70% of the time" src="charts/02_quota_fairness.png">
+  <img alt="Quotas that use potential let the stronger rep finish ahead about 70% of the time" src="charts/02_quota_fairness.png">
 </picture>
 
-**How to read it:** each bar is the chance that the better rep of any two ends the year closer to quota. 50% would be pure luck.
+**How to read it:** each bar is the chance that the stronger of any two reps ends the year with the higher share of quota. 50% would be pure luck.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="charts/03_attainment_spread_dark.png">
+  <img alt="Half-and-half quotas keep most reps between 82% and 108% of quota" src="charts/03_attainment_spread.png">
+</picture>
+
+**How to read it:** each line shows where most reps finish against quota, with the typical rep as a dot. A shorter line means steadier, more predictable results.
 
 ## What I'd do
 
@@ -82,13 +90,13 @@ Every method splits the same company target, last year plus 12% ($29.9M). Last y
 | Redrawn, split by potential | 29% | 82% to 118% | 72% |
 | Redrawn, half and half | 33% | 82% to 108% | 70% |
 
-"Stronger rep finishes ahead" is the share of rep pairs where the more skilled rep ends with higher attainment, averaged over all simulations. Today's quotas look tight (most reps between 91% and 106%) because they copy each rep's past results, including their skill. That is exactly why the stronger rep tends to finish behind.
+"Stronger rep finishes ahead" is the share of rep pairs where the more skilled rep ends with higher attainment, averaged over all simulations. Potential alone beats half and half on this measure in 76% of simulated years, but by 1.8 points on average, less than the typical swing from one year to the next (2.2 points). Half and half is the pick because it narrows the spread by 10 points and leans less on a rough potential estimate. Today's quotas look tight (most reps between 91% and 106%) because they copy each rep's past results, including their skill. That is exactly why the stronger rep tends to finish behind.
 
 The territories are likely to book about $28.7M against the $29.9M target, so the share of reps at quota is low under every method. A real plan would either lower the target or accept that about a third of reps hit it.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="charts/03_potential_per_rep_by_region_dark.png">
-  <img alt="Quebec and Greater Toronto each carry about one rep's worth of extra potential" src="charts/03_potential_per_rep_by_region.png">
+  <source media="(prefers-color-scheme: dark)" srcset="charts/04_potential_per_rep_by_region_dark.png">
+  <img alt="Quebec and Greater Toronto each carry about one rep's worth of extra potential" src="charts/04_potential_per_rep_by_region.png">
 </picture>
 
 ### Queries (DuckDB, in `sql/`)
