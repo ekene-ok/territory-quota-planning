@@ -1,0 +1,6 @@
+pandas
+numpy
+duckdb
+matplotlib
+pulp>=2.8,<3
+pytest
