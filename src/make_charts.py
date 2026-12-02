@@ -1,6 +1,7 @@
 """Charts for the README, from results/. Run with CHART_THEME=dark as well for the dark-mode versions."""
 from pathlib import Path
 import sys
+import matplotlib.pyplot as plt
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -60,23 +61,38 @@ def main():
     b.credit(fig, SRC)
     b.save(fig, OUT / "02_quota_fairness.png")
 
-    # 3. How widely reps finish under each method
-    fig, ax = b.chart(height=4.8, label_in=2.7)
-    b.titles(fig, f"Half-and-half quotas keep most reps between {q.attainment_10th_percentile_rep[3]:.0%} "
-                  f"and {q.attainment_90th_percentile_rep[3]:.0%} of quota",
-             "Share of quota reached by the middle 80% of reps, with the typical rep as a dot, 2,000 simulated years")
-    sub3 = ["tight only because quotas copy past results", "new territories", "new territories", "new territories"]
-    b.dotrange(ax, labels, list(q.attainment_median_rep), list(q.attainment_10th_percentile_rep),
-               list(q.attainment_90th_percentile_rep), {3}, lambda v: f"{v:.0%}", HL, xlim=(0.7, 1.3), zero=False,
-               sublabels=sub3)
-    for y, lo, hi, i in zip(range(3, -1, -1), q.attainment_10th_percentile_rep, q.attainment_90th_percentile_rep, range(4)):
-        col = b.INK if i == 3 else b.MUTED
-        ax.text(lo - 0.008, y, f"{lo:.0%}", ha="right", va="center", fontsize=9.5, color=col)
-        ax.text(hi + 0.008, y, f"{hi:.0%}", ha="left", va="center", fontsize=9.5, color=col)
-    ax.axvline(1.0, color=b.HAIRLINE, linewidth=1, zorder=0)
-    ax.text(1.0, -0.55, "quota", ha="center", va="top", fontsize=9.5, color=b.MUTED)
+    # 3. Fair and steady together: today's plan is steady only because it copies the past
+    fig, ax = b.chart(height=5.8, label_in=0.45, xaxis=True)
+    b.titles(fig, "Only half-and-half quotas are both fair and steady",
+             "Each dot is one way of setting quotas, 2,000 simulated years")
+    fair, spread = list(q.stronger_rep_finishes_ahead), list(q.gap_10th_to_90th_points)
+    names = ["Today", "Redrawn, last year plus growth", "Redrawn, split by potential", "Redrawn, half and half"]
+    notes = ["steady only because quotas copy past results", "", "fairest, but results swing most", ""]
+    ax.add_patch(plt.Rectangle((0.65, 10), 0.27, 20, color=HL, alpha=0.08, linewidth=0, zorder=0))
+    ax.text(0.66, 11, "fair and steady", ha="left", va="top", fontsize=10, color=b.MUTED)
+    place = [("left", 0.012, 0), ("right", -0.012, 0), ("right", -0.012, 0), ("left", 0.012, 0)]
+    for k, (x, y) in enumerate(zip(fair, spread)):
+        hl = k == 3
+        ax.scatter([x], [y], s=110, color=HL if hl else b.CONTEXT, zorder=3, linewidths=0)
+        ha, dx, _ = place[k]
+        ax.text(x + dx, y - 0.6, names[k], ha=ha, va="bottom", fontsize=b.VALUE, color=b.INK if hl else b.MUTED)
+        detail = f"{x:.0%} fair, {y:.0f}-point spread" + (f"; {notes[k]}" if notes[k] else "")
+        ax.text(x + dx, y + 0.6, detail, ha=ha, va="top", fontsize=9.5, color=b.INK if hl else b.MUTED,
+                bbox=dict(facecolor=b.SURFACE, edgecolor="none", pad=1, alpha=0.9) if k == 0 else None)
+    ax.set_xlim(0.35, 0.92)
+    ax.set_ylim(42, 10)   # smaller spread at the top: up is steadier
+    ax.set_xticks([0.4, 0.5, 0.6, 0.7, 0.8])
+    ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0%}"))
+    ax.set_yticks([15, 25, 35])
+    ax.set_yticklabels(["15 pts", "25 pts", "35 pts"])
+    b.line_axes(ax)
+    ax.set_xlabel("Fairer: chance the stronger of two reps finishes ahead (50% is luck)", fontsize=10, color=b.MUTED,
+                  loc="left")
+    ax.text(0, 1.03, "Steadier toward the top: gap between low and high finishers, in points of quota",
+            transform=ax.transAxes, ha="left", va="bottom", fontsize=10, color=b.MUTED)
+    ax.axvline(0.5, color=b.HAIRLINE, linewidth=1, zorder=0)
     b.credit(fig, SRC)
-    b.save(fig, OUT / "03_attainment_spread.png")
+    b.save(fig, OUT / "03_fair_and_steady.png")
 
     # 4. Headcount by region
     h = pd.read_csv(RES / "headcount_by_region.csv")
@@ -87,6 +103,18 @@ def main():
            sublabels=[f"{r} reps today, {f:.1f} at the company average" for r, f in zip(h.reps, h.reps_at_company_average)])
     b.credit(fig, SRC)
     b.save(fig, OUT / "04_potential_per_rep_by_region.png")
+
+    # 5. What the redraw costs in its first year
+    h = pd.read_csv(RES / "handover_cost.csv")
+    fig, ax = b.chart(height=4.4, label_in=2.5)
+    b.titles(fig, f"Redrawing costs {-h.change_versus_today_pct[0]:.0%} of first-year sales before any handover slowdown",
+             "Expected first-year sales lost against today's territories, by how much moved accounts slow down")
+    labs = ["No slowdown", "Moved accounts sell 10% less", "Moved accounts sell 20% less", "Moved accounts sell 30% less"]
+    vals = [-v / 1e6 for v in h.change_versus_today]
+    b.hbar(ax, labs, vals, {0}, lambda v: f"${v:.1f}M", HL, room=0.75)
+    b.note_after(ax, f"${vals[0]:.1f}M", "the strongest reps give up rich accounts")
+    b.credit(fig, SRC)
+    b.save(fig, OUT / "05_handover_cost.png")
 
 
 if __name__ == "__main__":
