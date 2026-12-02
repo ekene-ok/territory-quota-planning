@@ -49,17 +49,36 @@ def main():
     q = pd.read_csv(RES / "quota_methods.csv")
     labels = ["Today: last year plus growth", "Redrawn: last year plus growth", "Redrawn: split by potential",
               "Redrawn: half and half"]
-    subs = [f"most reps finish at {lo:.0%} to {hi:.0%} of quota"
-            for lo, hi in zip(q.attainment_10th_percentile_rep, q.attainment_90th_percentile_rep)]
+    subs = ["old territories", "new territories", "new territories", "new territories"]
     fig, ax = b.chart(height=4.8, label_in=2.7)
-    b.titles(fig, f"Half-and-half quotas let the stronger rep finish ahead {q.stronger_rep_finishes_ahead[3]:.0%} of the time",
-             "Chance the more skilled of two reps ends the year with the higher share of quota, 2,000 simulated years")
-    b.hbar(ax, labels, list(q.stronger_rep_finishes_ahead), {3}, lambda v: f"{v:.0%}", HL, xmax=1.0, sublabels=subs)
+    both = round(q.stronger_rep_finishes_ahead[2:].mean() * 20) / 20
+    b.titles(fig, f"Quotas that use potential let the stronger rep finish ahead about {both:.0%} of the time",
+             "Chance the more skilled of two reps ends with the higher share of quota, 2,000 simulated years")
+    b.hbar(ax, labels, list(q.stronger_rep_finishes_ahead), {2, 3}, lambda v: f"{v:.0%}", HL, xmax=1.0, sublabels=subs, room=0.1)
     b.note_after(ax, f"{q.stronger_rep_finishes_ahead[0]:.0%}", "worse than a coin toss")
+    b.note_after(ax, f"{q.stronger_rep_finishes_ahead[2]:.0%}", "but results spread most")
     b.credit(fig, SRC)
     b.save(fig, OUT / "02_quota_fairness.png")
 
-    # 3. Headcount by region
+    # 3. How widely reps finish under each method
+    fig, ax = b.chart(height=4.8, label_in=2.7)
+    b.titles(fig, f"Half-and-half quotas keep most reps between {q.attainment_10th_percentile_rep[3]:.0%} "
+                  f"and {q.attainment_90th_percentile_rep[3]:.0%} of quota",
+             "Share of quota reached by the middle 80% of reps, with the typical rep as a dot, 2,000 simulated years")
+    sub3 = ["tight only because quotas copy past results", "new territories", "new territories", "new territories"]
+    b.dotrange(ax, labels, list(q.attainment_median_rep), list(q.attainment_10th_percentile_rep),
+               list(q.attainment_90th_percentile_rep), {3}, lambda v: f"{v:.0%}", HL, xlim=(0.7, 1.3), zero=False,
+               sublabels=sub3)
+    for y, lo, hi, i in zip(range(3, -1, -1), q.attainment_10th_percentile_rep, q.attainment_90th_percentile_rep, range(4)):
+        col = b.INK if i == 3 else b.MUTED
+        ax.text(lo - 0.008, y, f"{lo:.0%}", ha="right", va="center", fontsize=9.5, color=col)
+        ax.text(hi + 0.008, y, f"{hi:.0%}", ha="left", va="center", fontsize=9.5, color=col)
+    ax.axvline(1.0, color=b.HAIRLINE, linewidth=1, zorder=0)
+    ax.text(1.0, -0.55, "quota", ha="center", va="top", fontsize=9.5, color=b.MUTED)
+    b.credit(fig, SRC)
+    b.save(fig, OUT / "03_attainment_spread.png")
+
+    # 4. Headcount by region
     h = pd.read_csv(RES / "headcount_by_region.csv")
     fig, ax = b.chart(height=4.6, label_in=2.75)
     b.titles(fig, "Quebec and Greater Toronto each carry about one rep's worth of extra potential",
@@ -67,7 +86,7 @@ def main():
     b.hbar(ax, list(h.region), list(h.potential_per_rep / 1e6), {0, 1}, lambda v: f"${v:.1f}M", HL, room=0.35,
            sublabels=[f"{r} reps today, {f:.1f} at the company average" for r, f in zip(h.reps, h.reps_at_company_average)])
     b.credit(fig, SRC)
-    b.save(fig, OUT / "03_potential_per_rep_by_region.png")
+    b.save(fig, OUT / "04_potential_per_rep_by_region.png")
 
 
 if __name__ == "__main__":
