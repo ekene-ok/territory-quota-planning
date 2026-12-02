@@ -13,3 +13,7 @@ blend_stronger_rep_ahead,0.699
 potential_stronger_rep_ahead,0.718
 blend_gap_points,26.3
 potential_gap_points,36.2
+first_year_cost_no_dip,552000.0
+first_year_cost_20pct_dip,2236000.0
+reps_at_quota_20pct_dip_no_allowance,0.167
+reps_at_quota_20pct_dip_with_allowance,0.331

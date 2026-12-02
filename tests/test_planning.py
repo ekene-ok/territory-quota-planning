@@ -33,3 +33,10 @@ def test_quotas_add_up_to_the_same_target():
 def test_headline_fairness_result():
     h = pd.read_csv(ROOT / "results" / "headline_numbers.csv", index_col=0)["value"]
     assert float(h["today_stronger_rep_ahead"]) < 0.5 < float(h["blend_stronger_rep_ahead"])
+
+
+def test_handover_allowance_keeps_quotas_reachable():
+    h = pd.read_csv(ROOT / "results" / "handover_cost.csv").set_index("handover_dip")
+    assert (h.change_versus_today < 0).all() and h.change_versus_today.is_monotonic_decreasing
+    assert h.loc[0.2, "reps_at_quota_with_allowance"] > h.loc[0.2, "reps_at_quota_no_allowance"]
+    assert abs(h.loc[0.2, "stronger_rep_ahead_with_allowance"] - h.loc[0.0, "stronger_rep_ahead_with_allowance"]) < 0.02
