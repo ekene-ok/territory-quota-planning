@@ -47,6 +47,7 @@ def score(bookings, quota, skill):
     stronger_ahead = ahead.sum(axis=(1, 2)) / better.sum()
     return {"share_of_reps_at_quota": round(at_quota.mean(), 3),
             "attainment_10th_percentile_rep": round(p10.mean(), 3),
+            "attainment_median_rep": round(att.median(axis=1).mean(), 3),
             "attainment_90th_percentile_rep": round(p90.mean(), 3),
             "gap_10th_to_90th_points": round((p90 - p10).mean() * 100, 1),
             "stronger_rep_finishes_ahead": round(stronger_ahead.mean(), 3)}
