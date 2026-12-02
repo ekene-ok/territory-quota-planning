@@ -1,6 +1,6 @@
 # Are sales territories and quotas fair, and how would you redraw them?
 
-**In one line:** some reps' territories hold nearly three times the potential of others. Moving a quarter of accounts and changing how quotas are set lets skill decide who finishes ahead.
+**In one line:** some reps' territories hold nearly three times the potential of others. Moving a quarter of accounts and changing how quotas are set lets skill decide who finishes ahead, but it costs about 2% to 8% of first-year sales.
 
 Tallgrass Software is a made-up company with 24 reps selling to 6,586 businesses across Canada. Its territories were drawn years ago to give each rep a similar number of accounts. I asked three questions: are the territories fair, how few accounts would need to move to fix them, and which way of setting quotas rewards the reps who sell best.
 
@@ -9,8 +9,9 @@ Tallgrass Software is a made-up company with 24 reps selling to 6,586 businesses
 - **Equal accounts hid unequal potential:** the richest territory could spend 2.9 times as much as the poorest, and within Quebec the gap was 2.6 times
 - **Moving 25% of accounts fixes most of it:** handing 34 of 140 postal areas to a different rep brings every region's reps within 1.3 times of each other
 - **Today's quotas punish the best reps:** quotas set at last year plus growth raise the bar most for whoever sold most. The stronger of two reps finishes ahead only 43% of the time, worse than a coin toss
-- **Using potential in quotas makes results fairer:** the stronger rep finishes ahead about 70% of the time. Potential alone (72%) and half and half (70%) are close to a tie
-- **Half and half also keeps results steady:** most reps finish between 82% and 108% of quota, against 82% to 118% on potential alone, because the potential estimate is rough
+- **Only half and half is both fair and steady:** quotas set half on last year's sales and half on potential let the stronger rep win 70% of the time. Potential alone is barely fairer (72%) but spreads results far more, because the potential estimate is rough
+- **Fairness has a first-year price:** today the stronger reps happen to hold richer territories, so evening them out costs about $0.6M (2%) of sales. If moved accounts sell 20% less while they settle with a new rep, the cost reaches $2.2M (8%)
+- **Quotas must allow for the handover:** without an allowance, that 20% slowdown cuts the share of reps at quota from 33% to 17%. Lowering quota on newly moved accounts keeps it at 33%, and fairness holds either way
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="charts/01_territory_balance_dark.png">
@@ -20,28 +21,28 @@ Tallgrass Software is a made-up company with 24 reps selling to 6,586 businesses
 **How to read it:** each dot is one rep's territory. The upper grey line is today; the lower line is after redrawing. Shorter lines mean fairer territories.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="charts/02_quota_fairness_dark.png">
-  <img alt="Quotas that use potential let the stronger rep finish ahead about 70% of the time" src="charts/02_quota_fairness.png">
+  <source media="(prefers-color-scheme: dark)" srcset="charts/03_fair_and_steady_dark.png">
+  <img alt="Only half-and-half quotas are both fair and steady" src="charts/03_fair_and_steady.png">
 </picture>
 
-**How to read it:** each bar is the chance that the stronger of any two reps ends the year with the higher share of quota. 50% would be pure luck.
+**How to read it:** further right means skill decides more often; higher means reps finish closer together. Today's plan sits high only because each quota copies the rep's own past results, so it is steady but unfair.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="charts/03_attainment_spread_dark.png">
-  <img alt="Half-and-half quotas keep most reps between 82% and 108% of quota" src="charts/03_attainment_spread.png">
+  <source media="(prefers-color-scheme: dark)" srcset="charts/05_handover_cost_dark.png">
+  <img alt="Redrawing costs 2% of first-year sales before any handover slowdown" src="charts/05_handover_cost.png">
 </picture>
 
-**How to read it:** each line shows where most reps finish against quota, with the typical rep as a dot. A shorter line means steadier, more predictable results.
+**How to read it:** each bar is the first-year sales lost against keeping today's territories. The top bar is the cost with a perfect handover; the rest add a slowdown on moved accounts.
 
 ## What I'd do
 
-1. **Redraw territories** by moving the 34 areas, after checking each move against open deals and long-standing customer contacts
-2. **Set quotas half on last year's sales and half on potential**, with last year's sales recounted for the new territories
+1. **Redraw territories** by moving the 34 areas, after checking each move against open deals and long-standing customer contacts. Agree with leadership up front that year one will dip by 2% to 8%
+2. **Set quotas half on last year's sales and half on potential**, and lower quota on newly moved accounts by the expected slowdown for the first year
 3. **Put the next two hires in Quebec and Greater Toronto,** which each carry about one rep's worth of extra potential. Then check the company target against what the territories can deliver
 
 ## Why it matters
 
-When quota results come down to territory luck, strong reps get discouraged and rich areas go under-worked. The plan keeps the same reps and the same company target, and changes only who covers what and how quotas are set. The same simulation shows the target is about 4% above what the territories will likely deliver, so only about a third of reps would hit quota under any method.
+When quota results come down to territory luck, strong reps get discouraged and rich areas go under-worked. The redraw costs sales in year one, so its payback has to come later: strong reps stop being punished for good years, and fewer leave. This analysis covers one year only, so that payback is still a judgement rather than a result. The same simulation shows the target is about 4% above what the territories will likely deliver, so only about a third of reps would hit quota under any method.
 
 ## Words used here
 
@@ -95,6 +96,32 @@ Every method splits the same company target, last year plus 12% ($29.9M). Last y
 The territories are likely to book about $28.7M against the $29.9M target, so the share of reps at quota is low under every method. A real plan would either lower the target or accept that about a third of reps hit it.
 
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="charts/02_quota_fairness_dark.png">
+  <img alt="Quotas that use potential let the stronger rep finish ahead about 70% of the time" src="charts/02_quota_fairness.png">
+</picture>
+
+### First-year cost and the handover allowance (`src/handover.py`)
+
+The redraw changes sales in two ways the quota comparison leaves out. First, potential moves between reps of different skill. In this data the stronger reps hold richer territories today (correlation 0.41 between skill and territory potential, 0.24 after the redraw), so evening out potential moves it toward weaker reps. Second, an account that changes reps usually sells less for a while. Real slowdowns vary, so the script tests 0% to 30% on every moved account, using the same random draws for each.
+
+| Slowdown on moved accounts | First-year sales | Against today | Reps at quota, no allowance | Reps at quota, with allowance | Stronger rep ahead, with allowance |
+|---|---|---|---|---|---|
+| None | $28.7M | -$0.6M (-1.9%) | 33% | 33% | 70% |
+| 10% | $27.8M | -$1.4M (-4.8%) | 24% | 33% | 70% |
+| 20% | $27.0M | -$2.2M (-7.7%) | 17% | 33% | 70% |
+| 30% | $26.2M | -$3.1M (-10.5%) | 11% | 33% | 70% |
+
+The allowance lowers each rep's half-and-half quota by the slowdown times the share of their territory's potential that just moved to them. Fairness barely changes either way, because the slowdown hits most reps by a similar share; what changes is whether quotas are reachable.
+
+### Knock-on effects this model does not yet capture
+
+- **The ratchet:** quotas that copy last year raise the bar after a good year, which teaches reps to hold deals back. Potential-based quotas weaken that habit, an argument for the change that this one-year model cannot show
+- **Who stays:** a fairer plan pays strong reps and squeezes weaker ones, so over two or three years it changes the team. That is where the redraw would earn back its first-year cost
+- **Year two:** history-based quotas inherit this year's luck, while the potential estimate improves as the team learns its territories. A multi-year run would show whether the fairness gap grows or shrinks
+- **Disputes:** the potential estimate is off by about 30% for a typical area, so reps will challenge it. The planning cycle needs a short appeals step with a fixed deadline
+- **A middle path:** keeping the strongest reps' largest accounts in place would cut the first-year cost, at some cost to fairness. It is worth testing before a real redraw
+
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="charts/04_potential_per_rep_by_region_dark.png">
   <img alt="Quebec and Greater Toronto each carry about one rep's worth of extra potential" src="charts/04_potential_per_rep_by_region.png">
 </picture>
@@ -118,12 +145,13 @@ The territories are likely to book about $28.7M against the $29.9M target, so th
 - A better potential estimate would favour quotas set on potential alone, which tie results most closely to skill
 - Moving fewer accounts leaves more imbalance; the limit is a business choice, set here at 30% per region
 - Rep skill is held fixed for the year, and the simulation covers one year only
+- A real handover slowdown could be measured from past rep changes in the CRM, which would replace the 0% to 30% range with one number
 
 ### How to run it
 
 ```bash
 pip install -r requirements.txt
-python src/run_analysis.py         # data, redrawn territories, queries and quotas
+python src/run_analysis.py         # data, redrawn territories, queries, quotas and first-year cost
 python src/make_charts.py          # charts/
 CHART_THEME=dark python src/make_charts.py   # dark-mode charts
 python -m pytest tests
